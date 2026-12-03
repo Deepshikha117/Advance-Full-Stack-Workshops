@@ -24,9 +24,11 @@
                     <td>{{ $course->difficulty }}</td>
                     <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
                     <td>
-                        <a href="{{ route('courses.show', $course) }}">View</a>
-                        <a href="{{ route('courses.edit', $course) }}">Edit</a>
-                        <x-delete-form :action="route('courses.destroy', $course)" />
+                        @can('manage-course', $course)
+                            <a href="{{ route('courses.show', $course) }}">View</a>
+                            <a href="{{ route('courses.edit', $course) }}">Edit</a>
+                            <x-delete-form :action="route('courses.destroy', $course)" />
+                        @endcan
                     </td>
                 </tr>
             @empty
