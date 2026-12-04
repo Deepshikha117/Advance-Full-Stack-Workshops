@@ -17,7 +17,7 @@
             <form method="POST" action="{{ route('logout') }}" style="display:inline">
                 @csrf
                 <button type="submit"
-                        style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;margin-left:1rem;">
+                        style="background:none;border:none;color:#fff;font:inherit;cursor:pointer;padding:0;margin-left:1rem;">
                     Log Out
                 </button>
             </form>
