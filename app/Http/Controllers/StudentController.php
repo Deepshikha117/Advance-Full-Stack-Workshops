@@ -10,8 +10,46 @@ class StudentController extends Controller
 {
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        // Page only. Students are loaded later by JavaScript via data().
+        return view('student.list');
+    }
+
+    public function data(Request $request)
+    {
+        // 1. Read the inputs
+        $search  = trim((string) $request->query('search', ''));
+        $page    = max(1, (int) $request->query('page', 1));
+        $perPage = 10;   // TEMPORARY for testing, change back to 10 afterwards
+
+        // 2. Build the query
+        $query = Student::query();
+
+        // 3. Apply the search (name OR email OR phone)
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        // 4. Count BEFORE paginating, then work out the last page
+        $total    = (clone $query)->count();
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $page     = min($page, $lastPage);
+
+        // 5. Apply pagination with skip() and take()
+        $students = $query
+            ->orderByDesc('id')
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get(['id', 'name', 'email', 'phone']);
+
+        // 6. Return JSON
+        return response()->json([
+            'students'     => $students,
+            'current_page' => $page,
+            'last_page'    => $lastPage,
         ]);
     }
 
